@@ -2,7 +2,7 @@
 
 > **文档定位**：工程视角的项目方案（叙事文档）。
 > **维护者**：Pride Leong
-> **状态**：v0.2（2026-09-09）· Phase 0 完成，Phase 1 进行中 · 现状细节见 [arch/](./arch/README.md)（活文档）
+> **状态**：v0.3（2026-12-11）· Phase 0 完成，Phase 1 收尾（三假设全绿，M1 剩 demo 视频）· 现状细节见 [arch/](./arch/README.md)（活文档）
 
 ---
 
@@ -212,15 +212,17 @@ REGISTER_TRACEABLE_FLOW("perception_flow", perception_flow);
 
 任一假设失败 → **专利新颖性失效**，需要重新设计。
 
+> **判定（2026-09-18）**：H1/H2/H3 全绿。H2 门语义已修订为 v3（加性承诺 + 负载条件化百分比，[ADR-0034](./adr/0034-gate-semantics-v3.md)），H3 适配为两轮预测力协议（[ADR-0038](./adr/0038-h3-verification-semantics.md)）；判定数字与证据见 [06-benchmarks.md](./06-benchmarks.md)。上表保留为立项时的验证标准快照。
+
 ---
 
-## 8. 现状（2026-09-09）
+## 8. 现状（2026-12-11）
 
 | 项 | 状态 |
 |---|---|
 | DSL 选型（fluent builder + auto trace） | ✅ 定（ADR-0001） |
 | 与 Cyber RT 关系（独立实现） | ✅ 定（ADR-0002） |
 | 仓库骨架（目录、文档、CI） | ✅ 完成（2026-08，M0 通过） |
-| Phase 1 PoC | 🟡 进行中——L4 全栈（PRIM/SCHED/CORE/TRANS）、DSL v0 + 血缘、kAuto、record v2、SLA v0 已落地；三假设全绿（2026-09-18）：H1 逐字节等价 · H2 对标手写 · H3 校准预测力（[ADR-0038](./adr/0038-h3-verification-semantics.md)）；M1 收尾项剩 demo 视频与数据公开（详见 [arch/](./arch/README.md) 状态表） |
-| MVP（替换 Apollo perception 链路） | ⏳ Phase 2 |
+| Phase 1 PoC | 🟡 收尾——L4 全栈（PRIM/SCHED/CORE/TRANS）、DSL v0 + 血缘、kAuto、record v2、SLA v0、M-C 逐消息特化均已落地；三假设全绿（2026-09-18）：H1 逐字节等价 · H2 对标手写 · H3 校准预测力（[ADR-0038](./adr/0038-h3-verification-semantics.md)）；benchmark 数据已公开（[06-benchmarks.md](./06-benchmarks.md)），M1 收尾项仅剩 demo 视频（详见 [arch/](./arch/README.md) 状态表） |
+| MVP | ⏳ Phase 2——锚点调整为 CARLA E2E 闭环线（2026-12-11 裁定，见 [01-roadmap.md](./01-roadmap.md)）；原 Apollo perception 替换锚点延后 |
 | 认证就绪（ISO 26262 ASIL-D） | ⏳ Phase 3 |

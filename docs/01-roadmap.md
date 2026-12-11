@@ -2,7 +2,7 @@
 
 > **文档定位**：4 阶段实施路线图，从奠基到认证就绪（叙事文档）。
 > **维护者**：Pride Leong
-> **状态**：v0.3（2026-09-18）· Phase 0 **完成** · Phase 1 **进行中**（三假设全绿，M1 收尾项剩 PoC demo 视频与 benchmark 数据公开）
+> **状态**：v0.4（2026-12-11）· Phase 0 **完成** · Phase 1 **收尾**（三假设全绿；benchmark 数据已公开 2026-09-22，M1 仅剩 PoC demo 视频）· Phase 2 锚点调整为 CARLA E2E 闭环线（2026-12-11 裁定）
 > **关联**：[00-overview.md](./00-overview.md) · [adr/0001-dsl-form.md](./adr/0001-dsl-form.md) · [adr/0002-cyber-relation.md](./adr/0002-cyber-relation.md)
 
 ---
@@ -61,7 +61,7 @@ M2 MVP 上车  →  M3 认证就绪
 | # | 假设 | 验证标准 | 失败兜底 |
 |---|---|---|---|
 | H1 | trace 能捕获所有数据流操作 | examples/* 全覆盖，输出与手写 100% 一致 | RAII guard 加强 + 显式 escape hatch |
-| H2 | codegen 产物性能 ≈ 手写 | **✅ 已验证（2026-09-18 正式判决，[compiler.md §7](../arch/modules/compiler.md)）**：门语义 v3（[ADR-0034](./adr/0034-gate-semantics-v3.md)）下五形状同轮差值全部 ≤0（short -1/-1/-1 一字不差 / medium -40~-50 / long -110~-111 / fan-in -3817~-5841 / fan-out -20~-30）——加性预算（F≤20ns、k≤2ns/跳）以 ≤0 满足，编译产物达到或反超同语义手写装配（fan-in 领先 = join 机器对 mutex 手写的真实优势，ADR-0037 并发等价）。证据 r2-rounds/verdict-*；全程预言对账记录在 compiler.md §7 | —（完成；后续优化走绝对延迟轨道） |
+| H2 | codegen 产物性能 ≈ 手写 | **✅ 已验证（2026-09-18 正式判决，[compiler.md §7](./arch/modules/compiler.md)）**：门语义 v3（[ADR-0034](./adr/0034-gate-semantics-v3.md)）下五形状同轮差值全部 ≤0（short -1/-1/-1 一字不差 / medium -40~-50 / long -110~-111 / fan-in -3817~-5841 / fan-out -20~-30）——加性预算（F≤20ns、k≤2ns/跳）以 ≤0 满足，编译产物达到或反超同语义手写装配（fan-in 领先 = join 机器对 mutex 手写的真实优势，ADR-0037 并发等价）。证据 r2-rounds/verdict-*；全程预言对账记录在 compiler.md §7 | —（完成；后续优化走绝对延迟轨道） |
 | H3 | RTA 的 WCET 估计准确 | **✅ 已验证（2026-09-18 判定 PASS，[ADR-0038](./adr/0038-h3-verification-semantics.md)）**：原方法（Apollo workload）不可复现于本仓库，适配为两轮预测力协议——Round A 标定 ×3 → 声明 `1.3×A_med` → Round B 新进程实测 ×3，7 stage 硬门（`B_r ≤ 1.3×A_med`）全过、`B_med ≥ A_med`、ε ≤ 9.80%（环境判据 10% 内）；漂移告警路径可机判（`--wcet`，rc 契约）。证据 [h3-rounds/REPORT.md](../h3-rounds/REPORT.md) | —（完成；固定优先级 RTA 仍属 Phase 2，ADR-0029 边界不变） |
 
 ### 1.1 最小可跑子集（4 周）
@@ -115,6 +115,8 @@ M2 MVP 上车  →  M3 认证就绪
 
 **验收**：P99 延迟差异 < 1%。这是专利的核心承诺，必须达成。
 
+> **门语义修订（2026-09-17/18）**：本节的原始 <1% 口径已被 v3 取代（[ADR-0034](./adr/0034-gate-semantics-v3.md)）——主承诺为加性开销常数（`diff ≤ F + k×跳数 + m×扇出支数`，k ≤ 2ns/跳、F ≤ 20ns），从承诺为负载条件化 <1%（W ≥ (F+k×hops)/1%）。正式判决 PASS（2026-09-18，五形状同轮差值全部 ≤0），见上方假设表与 [06-benchmarks.md](./06-benchmarks.md)。
+
 **失败处理**：
 
 - 差距 1-5%：做 pass 调优（融合、内联、寄存器分配）
@@ -145,7 +147,9 @@ M2 MVP 上车  →  M3 认证就绪
 - [x] H2 全绿（2026-09-18 正式判决 PASS：五形状同轮差值全部 ≤0，门语义 v3 [ADR-0034](./adr/0034-gate-semantics-v3.md)；证据 r2-rounds/）
 - [x] H3 全绿（2026-09-18 判定 PASS：两轮预测力协议 [ADR-0038](./adr/0038-h3-verification-semantics.md)；证据 h3-rounds/）
 - [x] 三个核心假设的验证报告归档（H1：specialize_test.cc 可复现；H2：r2-rounds/ + [compiler.md §7](./arch/modules/compiler.md)；H3：h3-rounds/REPORT.md 含原始数据与复现命令）
-- [ ] PoC demo 视频 + benchmark 数据公开
+- [x] benchmark 数据公开（[docs/06-benchmarks.md](./06-benchmarks.md)，2026-09-22；H1/H2/H3 判定数字 + 证据索引 + 复现入口）
+- [x] PoC demo 套件就绪（`demo/poc-demo.sh` 六拍 walkthrough + asciinema 录像 + provider 示例，2026-09-22）
+- [ ] PoC demo 视频（OBS 录屏或 agg 转 GIF，跑法见 [demo/README.md](../demo/README.md)）
 
 **M1 失败处理**：任一假设失败 → 暂停 Phase 2 启动，召开方案修订会议，可能触发专利修订。
 
@@ -154,6 +158,8 @@ M2 MVP 上车  →  M3 认证就绪
 ## Phase 2：MVP — 生产可用子集（3-6 月）
 
 **目标**：覆盖 Apollo 感知-预测-规划关键链路，能替换 perception mainboard 上车。
+
+> **锚点调整（2026-12-11 用户裁定）**：Phase 2 的验证锚点改为 **CARLA E2E 闭环线**（[lykling/e2e-ad-on-tianshu](https://github.com/lykling/e2e-ad-on-tianshu)，已公开；M0–M7 完成，1904m/600s 零碰撞验收）——真实网络 + 真实仿真闭环跑在天枢 flow 上，作为框架能力的持续验证场景。下文“替换 Apollo perception mainboard / ORIN 测试车”的原锚点**延后**，M2 退出条件待专项会话按新锚点修订；2.1–2.6 的技术主线（编译器 pass / 血缘容错 / SLA 调度 / 状态 / 反压 / transport）不受锚点影响，优先级按 E2E 线暴露的缺口排序（AllLatest 锁存语义、sched→core 接线、跨进程血缘等，见各模块页 §7）。
 
 ### 2.1 完整编译器 pass 链（4-6 周）
 
@@ -275,12 +281,13 @@ M2 MVP 上车  →  M3 认证就绪
 
 ---
 
-## 当前进度（2026-09-18）
+## 当前进度（2026-12-11）
 
 | 项 | 状态 |
 |---|---|
 | Phase 0 全部任务（0.1–0.6） | ✅ 完成（2026-08，M0 通过：双构建零警告 CI / 253 测试 / 覆盖率管线） |
-| Phase 1 · 1.1 最小可跑子集 | ✅ 超额完成——L4 全栈 + DSL v0 + 血缘 + kAuto + record v2 + SLA v0 均已落地（细节见 [arch/](./arch/README.md)） |
+| Phase 1 · 1.1 最小可跑子集 | ✅ 超额完成——L4 全栈 + DSL v0 + 血缘 + kAuto + record v2 + SLA v0 + M-C 逐消息特化均已落地（细节见 [arch/](./arch/README.md)） |
 | Phase 1 · H1/H2/H3 验证 | ✅ 三假设全绿（2026-09-18）：H1 逐字节等价 14 用例；H2 正式判决 PASS（五形状同轮差值 ≤0，[compiler.md §7](./arch/modules/compiler.md) + r2-rounds/）；H3 判定 PASS（两轮预测力协议，[ADR-0038](./adr/0038-h3-verification-semantics.md) + h3-rounds/） |
-| Phase 1 · M1 收尾项 | 🟡 PoC demo 视频与 benchmark 数据公开 |
-| Phase 2 / Phase 3 | ⏳ |
+| Phase 1 · M1 收尾项 | 🟡 benchmark 数据已公开（2026-09-22）+ demo 套件就绪；仅剩 PoC demo 视频 |
+| Phase 2 锚点 | ✅ 已裁定（2026-12-11）：CARLA E2E 闭环线（e2e-ad-on-tianshu，已公开）；原 Apollo perception 锚点延后，M2 判据待修订 |
+| Phase 2 / Phase 3 实施 | ⏳ |

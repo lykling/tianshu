@@ -78,8 +78,8 @@ const auto flow = b.build();  // 逐消息血缘自动携带；ADR-0030 落地�
 | 阶段 | 状态 |
 |---|---|
 | Phase 0：奠基期（仓库 / 文档 / CI） | ✅ 完成（2026-08） |
-| Phase 1：PoC（验证三个核心假设） | 🟡 进行中——三假设全绿（均 2026-09-18）：H1（逐字节等价）✅、H2（产物对标手写）✅、H3（WCET 校准预测力，[ADR-0038](docs/adr/0038-h3-verification-semantics.md)）✅；收尾项：PoC demo 视频与 benchmark 数据公开 |
-| Phase 2：MVP（替换 Apollo perception mainboard） | ⏳ |
+| Phase 1：PoC（验证三个核心假设） | 🟡 收尾——三假设全绿（均 2026-09-18）：H1（逐字节等价）✅、H2（产物对标手写）✅、H3（WCET 校准预测力，[ADR-0038](docs/adr/0038-h3-verification-semantics.md)）✅；benchmark 数据已公开（[docs/06-benchmarks.md](docs/06-benchmarks.md)，2026-09-22），demo 套件已就绪（[demo/](demo/README.md)）；收尾项仅剩 PoC demo 视频 |
+| Phase 2：MVP | ⏳ 锚点已调整为 CARLA E2E 闭环线（[e2e-ad-on-tianshu](https://github.com/lykling/e2e-ad-on-tianshu)，2026-12-11 裁定）；原“替换 Apollo perception mainboard”锚点延后，M2 判据待专项修订（见 [roadmap](docs/01-roadmap.md)） |
 | Phase 3：认证就绪（ISO 26262 ASIL-D） | ⏳ |
 
 详见 [docs/01-roadmap.md](./docs/01-roadmap.md)。
@@ -134,6 +134,14 @@ const auto flow = b.build();  // 逐消息血缘自动携带；ADR-0030 落地�
 - [docs/adr/0028-record-format-v1.md](./docs/adr/0028-record-format-v1.md) — Record 格式 v2（血缘入库 + 分块压缩）
 - [docs/adr/0029-sla-compilation.md](./docs/adr/0029-sla-compilation.md) — SLA 编译 v0（加载期 deadline 验证 + 预算分配）
 - [docs/adr/0030-l1-compiler.md](./docs/adr/0030-l1-compiler.md) — L1 编译器（六阶段管线 + 源码 codegen 设计）
+- [docs/adr/0031-fallback-degradation.md](./docs/adr/0031-fallback-degradation.md) — 降级阶梯：with_fallback 声明与运行期降级信号
+- [docs/adr/0032-per-message-specialization.md](./docs/adr/0032-per-message-specialization.md) — M-C 逐消息特化：类型化宿主钩子与 H2 门槛重校准
+- [docs/adr/0033-typed-source-entry.md](./docs/adr/0033-typed-source-entry.md) — 类型化源入口：入口段特化与判决口径统一
+- [docs/adr/0034-gate-semantics-v3.md](./docs/adr/0034-gate-semantics-v3.md) — H2 门语义 v3：加性承诺与负载条件化百分比
+- [docs/adr/0035-per-fn-instantiation.md](./docs/adr/0035-per-fn-instantiation.md) — 算子直呼：specialize 钩子的 per-fn 实例化
+- [docs/adr/0036-direct-slot.md](./docs/adr/0036-direct-slot.md) — 单写者直槽：线性通道的免原子血缘交接
+- [docs/adr/0037-gold-concurrency-equivalence.md](./docs/adr/0037-gold-concurrency-equivalence.md) — 金标准并发等价：fan-in 每源一线程驱动
+- [docs/adr/0038-h3-verification-semantics.md](./docs/adr/0038-h3-verification-semantics.md) — H3 验证语义：两轮预测力协议与漂移比对自动化
 
 ## 命名与品牌
 

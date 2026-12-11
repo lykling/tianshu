@@ -2,7 +2,7 @@
 
 > **文档定位**：按"架构层 → 框架 → 功能点"三级拆解到 issue 粒度，每个功能点可直接入 GitHub Issue。
 > **维护者**：Pride Leong
-> **状态**：v0.2（2026-08） · Phase 0 **完成** · Phase 1 **进行中**
+> **状态**：v0.3（2026-12-11） · Phase 0 **完成** · Phase 1 **收尾**（三假设全绿；功能点计数未逐项重统，以 [arch/](./arch/README.md) 状态表为准）
 > **关联**：[00-overview.md](./00-overview.md) · [01-roadmap.md](./01-roadmap.md) · [adr/0001](./adr/0001-dsl-form.md) · [adr/0002](./adr/0002-cyber-relation.md)
 
 ---
@@ -50,16 +50,26 @@
 
 ## 当前进度
 
-> 更新时间：2026-08-24 · 详见 [CHANGELOG.md](../CHANGELOG.md)
+> 更新时间：2026-12-11 · 详见 [CHANGELOG.md](../CHANGELOG.md) 与 [arch/](./arch/README.md)（活文档，模块级现状的权威来源）
 
 ### Phase 完成度
 
 | Phase | 状态 | 完成功能点 | 工作量（点） | 备注 |
 |---|---|---|---|---|
 | **Phase 0** | ✅ **完成** | 见下方清单 | ~30/30 | 双构建系统 + 测试 + CI + 风格规范 |
-| Phase 1 | 🔨 **进行中** | 40/~155 | ~42/155 | PRIM/SCHED/CORE/COMP/MAIN/DSL/LINEAGE/MONITOR 主链路贯通 |
-| Phase 2 | ❌ 未开始 | 0/~210 | 0/~210 | - |
+| Phase 1 | 🟡 **收尾** | 下表为 2026-08 快照（40 项）；09 月增量未逐项映射 ID，见下方增补 | ~42/155（旧口径） | 三假设全绿（2026-09-18），M1 仅剩 demo 视频；模块级现状以 [arch/](./arch/README.md) 状态表为准（全模块 ✅） |
+| Phase 2 | ⏳ 未开始（锚点已裁定：CARLA E2E 闭环线，2026-12-11，见 [01-roadmap.md](./01-roadmap.md)） | 0/~210 | 0/~210 | - |
 | Phase 3 | ❌ 未开始 | 0/~290 | 0/~290 | - |
+
+### Phase 1 增量（2026-09，未逐项映射功能点 ID）
+
+- **M-C 逐消息特化全量落地**（ADR-0032–0036）：类型化宿主钩子 + Flow 自推导通道计划 + per-fn 直呼 + 单写者直槽 + 就地访问；H1 逐字节等价 14 用例锁定。
+- **H2 正式判决 PASS**（2026-09-18，门语义 v3 ADR-0034 + 并发等价 ADR-0037）：五形状同轮差值全部 ≤0；证据 r2-rounds/，协议 tools/h2_shield.sh。
+- **H3 判定 PASS**（2026-09-18，ADR-0038 两轮预测力协议）：7 stage 硬门全过，ε ≤ 9.80%；证据 h3-rounds/，装置 benchmarks/h3_wcet_rig.cc + tools/h3_shield.sh。
+- **ti-compile 离线 CLI + ti-launch flow 名模式**（ADR-0030 M-B/M-D）：provider .so dlopen 注册表、审计三件套、缓存命中。
+- **PoC demo 套件 + 公开基准数据页**（M1 收尾）：demo/poc-demo.sh 六拍 + asciinema 录像；docs/06-benchmarks.md。
+- **双系统 E2E 示例**（examples/e2e_ad_demo.cc）：一段式 mock 网 + System-2 建议槽 + 规则安全壳；配套独立仓库 lykling/e2e-ad-on-tianshu（CARLA 真实闭环，M0–M7）。
+- **存量缺陷修复**：SmallVec 堆路径双析构（raw 存储纪律）、dispatcher 悬挂指针、录制漏采、pipeline 测试缓存 PID 隔离、gcc13 release-only 误报规避。
 
 ### Phase 1 已完成功能点（2026-08）
 
