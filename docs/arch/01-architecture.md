@@ -2,7 +2,7 @@
 
 > **文档定位**：框架现状的系统视图——分层、模块地图、一条消息的生命周期。学完 [00-overview.md](../00-overview.md)（愿景叙事）后从这里进入实现。
 > **维护契约**：模块增删、跨模块机制变化时必须更新本文（见 [README.md 维护契约](./README.md#维护契约每次迭代必须执行)）。
-> **最后同步**：2026-09-09 · Phase 1 PoC
+> **最后同步**：2026-12-11 · Phase 1 PoC（三假设全绿，M1 收尾剩 demo 视频）
 
 ---
 
@@ -12,7 +12,7 @@ ADR 体系用 **L1–L4 逻辑分层**讨论设计（术语边界见 [ADR-0002](
 
 | 逻辑层 | 定义（ADR-0002） | 代码落点（as-built） |
 |---|---|---|
-| L1 · DSL / 编译器 | flow 声明与加载期编译 | `dsl/`（声明 + 解释器）+ `compiler/`（IR / 管线 / codegen，🟡 推进中） |
+| L1 · DSL / 编译器 | flow 声明与加载期编译 | `dsl/`（声明 + 解释器）+ `compiler/`（IR / 管线 / codegen，✅ Phase 1 全量，H2 PASS） |
 | L2 · 血缘 / 容错 | 逐消息溯源、恢复 | `core/lineage.h`（值对象）+ `dsl/`（map/join 自动追加 hop、区间跳、恢复协议、`with_fallback` 降级阶梯 [ADR-0031](../adr/0031-fallback-degradation.md)）+ `dsl/record*.h`（记录回放基底） |
 | L3 · SLA | 加载期 deadline 验证与预算分配 | `sla/`（分析器 + 统计）+ `dsl/` 的 `with_sla` / `with_wcet` 声明面 |
 | L4 · 运行时原语与传输 | 中间件底座 | `base/` `sched/` `core/` `transport/` `shm/` + `cli/`（ti 家族） |
@@ -26,7 +26,7 @@ flowchart TB
     subgraph L1["L1 · 声明与编译"]
         DSL["dsl/flow.h<br/>FlowBuilder · Stream&lt;T&gt; · FlowChain<br/>source / map / join / span_join / op / from / sink / with_fallback"]
         RT["dsl/dsl_runtime.h<br/>FlowRuntime 解释器（同步级联）"]
-        COMP["compiler/ 🟡<br/>IR · pipeline · codegen<br/>（ADR-0030 六阶段，M-A~M-D 推进）"]
+        COMP["compiler/ ✅<br/>IR · pipeline · codegen<br/>（ADR-0030 六阶段，M-A~M-D 闭环，H2 PASS）"]
         SLA["sla/ · SLA 分析器<br/>链路预算 + 饱和度准入（ADR-0029）"]
     end
     subgraph L4C["L4 · 运行时核心"]
@@ -72,10 +72,10 @@ flowchart TB
 | 传输层 | `tianshu/transport/` + `tianshu/shm/` | ✅* | INTRA + SHM 跨进程 + kAuto 自动选路（*跨机 Zenoh 未实现，ADR-0013） | [modules/transport.md](./modules/transport.md) |
 | 声明式 DSL 与血缘 | `tianshu/dsl/` | ✅ | flow 声明、解释执行、切片输入、状态即数据、record v1/v2、fallback 降级阶梯 | [modules/dsl.md](./modules/dsl.md) |
 | SLA 编译 | `tianshu/sla/` | ✅ | 加载期 deadline 验证 + 预算下行分摊 | [modules/sla.md](./modules/sla.md) |
-| L1 编译器 | `tianshu/compiler/` | 🟡 | 声明图 → 优化 → 源码 codegen → `.so`（Phase 1 H2 验证项） | [modules/compiler.md](./modules/compiler.md) |
-| ti CLI 家族 | `tianshu/cli/` | ✅ | ti / ti-launch（DAG 装载）/ ti-monitor（通道观测）/ ti-info | [modules/cli.md](./modules/cli.md) |
+| L1 编译器 | `tianshu/compiler/` | ✅ | 声明图 → SLA 规划 → 源码 codegen → `.so`（Phase 1 全量，H2 PASS；P2 optimize descope，ADR-0032 D6） | [modules/compiler.md](./modules/compiler.md) |
+| ti CLI 家族 | `tianshu/cli/` | ✅ | ti / ti-launch（DAG 装载 + flow 名模式）/ ti-monitor（通道观测）/ ti-info / ti-compile（离线编译） | [modules/cli.md](./modules/cli.md) |
 
-**验证/示例资产**：`tests/`（按模块镜像：base/sched/core/transport/shm/dsl/compiler）、`benchmarks/`（object_pool / shm_transport / lineage / codegen_vs_handwritten）、`examples/`（dsl_demo → lidar_imu → full_chain → record_replay → state_recovery，难度递进；叙事讲解见 [03](../03-full-chain-demo.md)/[04](../04-data-model-generalization.md)/[05](../05-dsl-getting-started.md)）。
+**验证/示例资产**：`tests/`（按模块镜像：base/sched/core/transport/shm/dsl/compiler/cli）、`benchmarks/`（object_pool / shm_transport / lineage / codegen_vs_handwritten / h3_wcet_rig）、`examples/`（dsl_demo → lidar_imu → full_chain → record_replay → state_recovery → traceable_flow_demo → e2e_ad_demo，难度递进；叙事讲解见 [03](../03-full-chain-demo.md)/[04](../04-data-model-generalization.md)/[05](../05-dsl-getting-started.md)；PoC 演示套件见 [demo/](../../demo/README.md)）。
 
 ## 4. 一条消息的生命周期
 

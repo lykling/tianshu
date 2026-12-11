@@ -4,7 +4,7 @@
 > 代码：`tianshu/include/tianshu/sla/{sla_analyzer.h, sla_stats.h}` · `tianshu/src/{sla_analyzer.cc, sla_stats.cc}`
 > 关键 ADR：[ADR-0029 SLA 编译 v0](../../adr/0029-sla-compilation.md)（D1–D7 全部决策） · [ADR-0031 降级阶梯](../../adr/0031-fallback-degradation.md)（消费 miss 计数器） · [ADR-0030 L1 编译器](../../adr/0030-l1-compiler.md)（P3 pass 的 v0 降维实现） · [ADR-0038 H3 验证语义](../../adr/0038-h3-verification-semantics.md)（校准回路判定协议）
 > 测试：`tests/dsl/sla_test.cc`（11 用例，对应 ADR-0029 验收清单 1–6 + 运行期 7–10 + 回归 11） · 示例：`examples/traceable_flow_demo.cc` · H3 装置：`benchmarks/h3_wcet_rig.cc` + `tools/h3_shield.sh`
-> 最后同步：2026-09-18（H3 判定 PASS + --wcet 漂移比对；未提交，待维护者过目）
+> 最后同步：2026-12-11（H3 判定 PASS + --wcet 漂移比对；已随 bec5e72 提交）
 
 ## 1. 职责与边界（做什么 / 明确不做什么）
 

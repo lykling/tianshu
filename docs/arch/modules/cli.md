@@ -4,7 +4,7 @@
 > 代码：`tianshu/cli/{ti_main, ti_launch_main, ti_monitor_main, ti_info_main, ti_compile_main}.cc` · `tianshu/include/tianshu/core/launcher.h` + `tianshu/src/launcher.cc`
 > 关键 ADR：[ADR-0002 与 Cyber RT 的关系](../../adr/0002-cyber-relation.md)（术语节：`ti`+`ti-*` 命名与被否名） · [ADR-0014 Console](../../adr/0014-console.md)（ti-console Phase 3 规划） · [ADR-0020 消息反射与 Monitor](../../adr/0020-message-reflection-monitor.md)（ti-monitor 解析链） · [ADR-0029 SLA](../../adr/0029-sla-compilation.md)（ti-info `--calibrate` H3 回路） · [ADR-0038 H3 验证语义](../../adr/0038-h3-verification-semantics.md)（`--wcet` 漂移比对） · [ADR-0030 L1 编译器](../../adr/0030-l1-compiler.md)（ti-compile 离线编译，M-B）
 > 测试：`tests/core/launcher_test.cc`（16 用例：DagConfig 解析 / Launcher 生命周期 / `ti` 派发冒烟） · `tests/cli/ti_info_calibrate_test.cc`（6 用例：calibrate 输出与 `--wcet` rc 契约） · `tests/cli/ti_compile_test.cc`（7 用例 + provider 库 `ti_compile_test_flows.cc`） · `tests/cli/ti_launch_flow_test.cc`（4 用例 + provider 库 `ti_launch_flow_test_flows.cc`） · 示例：`examples/hello_dag.cc` + `examples/hello.flow` · H3 装置：`benchmarks/h3_wcet_rig.cc` + `tools/h3_shield.sh`
-> 最后同步：2026-09-18（ti-compile 落地 + ti-launch flow 模式接线（ADR-0030 M-B/M-D）+ `ti` 动词探测表补 `compile`/`info`；未提交，待维护者过目）
+> 最后同步：2026-12-11（ti-compile 落地 + ti-launch flow 模式接线（ADR-0030 M-B/M-D）+ `ti` 动词探测表补 `compile`/`info`；均已提交）
 
 ## 1. 职责与边界（做什么 / 明确不做什么）
 

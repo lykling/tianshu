@@ -4,7 +4,7 @@
 > 代码：`tianshu/include/tianshu/compiler/{ir.h, pipeline.h, codegen.h}` · `tianshu/src/{ir.cc, pipeline.cc, codegen.cc}` · CLI：`tianshu/cli/ti_compile_main.cc`
 > 关键 ADR：[ADR-0030 L1 编译器](../../adr/0030-l1-compiler.md)（六阶段管线 / M-A~M-D / 缓存键 = 规范化哈希 / D8 分层优化） · [ADR-0032 逐消息特化](../../adr/0032-per-message-specialization.md)（D4 修正 / 通道计划 / H2 门槛重校准） · [ADR-0001 DSL 形式](../../adr/0001-dsl-form.md)（fluent builder + auto trace 路线） · [ADR-0031 降级阶梯](../../adr/0031-fallback-degradation.md)（`fallback_flow` 的 IR 携带与 conf 导出） · [ADR-0029 SLA 编译](../../adr/0029-sla-compilation.md)（P3 的内容）
 > 测试：`tests/compiler/{ir_test.cc, pipeline_test.cc, pipeline_validation_test.cc}` · `tests/cli/ti_compile_test.cc`（CLI 面，7 用例） · 基准：`benchmarks/codegen_vs_handwritten.cc` · 示例：`examples/traceable_flow_demo.cc`
-> 最后同步：2026-09-18 · M-B `ti-compile` CLI + M-D `ti-launch` flow 模式接线（ADR-0030）
+> 最后同步：2026-12-11 · 清理 M-C 落地前的过期表述（§1 P4 / §3.3 产物形态 / §4 dsl 关系 / §7 限制表），与头部状态及 `codegen.cc` 现状对齐
 
 ## 1. 职责与边界（做什么 / 明确不做什么）
 
@@ -13,7 +13,7 @@
 - **IR（D2）**：把 `dsl::Flow` 声明图**升级为**编译器唯一中间表示（`IrGraph`），不另造表示——补齐 `wcet` / 拓扑序 / `normalize()`（规范化）/ `stable_hash()`（缓存键）/ `export_dag()` / `export_conf()`（含 `fallback_flow`，ADR-0031）。
 - **from() 全 arity 降维**：无输入 → `source` 节点（源型驱动）；一输入 / 二输入 → `from` 节点（inputs 携带全部输入通道）——2026-09-10 增补（`ir_test.cc` `LowersFromReferencesOfEveryArity`）。
 - **P1 结构校验**：`Pipeline::validate` 拒绝重复输出通道与悬空输入（抛 `std::invalid_argument`）。
-- **P4 源码 codegen（M-B 范围）**：`generate_source` 产出自包含 `.gen.cc`——拓扑成为编译期常量（注释头 + 常量索引），`tianshu_flow_install` 按规范拓扑序**复放** flow 自己的 stage 闭包（与解释执行同一 `wire()` 语义，内联成带常量下标的直线代码）。
+- **P4 源码 codegen（M-C 形态，ADR-0032）**：`generate_source` 产出自包含 `.gen.cc`——拓扑成为编译期常量（注释头 + 常量索引），`tianshu_flow_install` 调 `rt->begin_specialize(*flow)` 取计划，按 wire() 同序逐 decl 调 `specialize` 钩子（无钩子的 kind 复放 `wire`），最后 `plan.finalize()` 冻结扇出绑定（机制见 §3.3）。
 - **P5 产物发射 + 装载**：系统编译器（`$CXX` → `c++`，固定 flags 白名单 `-std=c++20 -O2 -fPIC -shared`）编译成 `.so`，`dlopen` + 固定工厂符号 `tianshu_flow_install`；产物按 **IR 规范化哈希**（含运行时 ABI 版本串）缓存于 `build/tianshu-gen/`；`run()` 前重算哈希守卫，防 flow 与产物错配。
 - **escape hatch（D6）**：编译器缺失 / 编译失败 / dlopen 失败 → `allow_fallback`（默认 true）时返回 degraded `CompiledFlow`，`run()` 回落 `FlowRuntime::run_for` 解释执行；`allow_fallback=false` 则抛 `std::runtime_error`。
 
@@ -164,13 +164,19 @@ extern "C" const char* tianshu_flow_hash() { return "<hash>"; }
 
 extern "C" void tianshu_flow_install(tianshu::dsl::FlowRuntime* rt,
                                      const tianshu::dsl::Flow* flow) {
-  flow->maps()[2].wire(*rt);      // 常量 decl_index，规范拓扑序
-  flow->joins()[0].wire(*rt);
+  tianshu::dsl::SpecializeBuilder plan = rt->begin_specialize(*flow);
+  if (flow->maps()[2].specialize) {   // 常量 decl_index，wire() 同序
+    flow->maps()[2].specialize(*rt, plan);
+  } else {
+    flow->maps()[2].wire(*rt);
+  }
+  flow->joins()[0].specialize(*rt, plan);  // 同样带 if/else 回落分支，示意从略
   ...
+  plan.finalize();
 }
 ```
 
-`wire_accessor` 按 kind 映射到 Flow 的声明矢量（maps/joins/ops/statefuls/spans/froms/sinks；source 无条目——由 run loop 驱动）。M-B 的保守 wire 复放已被 M-C 特化编排取代（ADR-0032）：安装序刻意保持 wire() 的 per-kind 声明序（dispatcher 通知序与消费者扇出序与解释执行逐位相同），map/join/sink 走 `specialize` 钩子进 dsl 侧快路径，op/stateful/span/from 复放 `wire`。H1 逐字节一致由 `tests/dsl/specialize_test.cc`（9 用例）与 `CompiledMatchesInterpreter` 双重锁定；特化的机制细节（通道计划 / LineageInbox / 语义收窄）见 [modules/dsl.md](./dsl.md) §3 与 ADR-0032。
+`wire_accessor` 按 kind 映射到 Flow 的声明矢量（maps/joins/ops/statefuls/spans/froms/sinks；source 无条目——由 run loop 驱动）。M-B 的保守 wire 复放已被 M-C 特化编排取代（ADR-0032）：安装序刻意保持 wire() 的 per-kind 声明序（dispatcher 通知序与消费者扇出序与解释执行逐位相同），map/join/sink 走 `specialize` 钩子进 dsl 侧快路径，op/stateful/span/from 复放 `wire`。H1 逐字节一致由 `tests/dsl/specialize_test.cc`（14 用例）与 `CompiledMatchesInterpreter` 双重锁定；特化的机制细节（通道计划 / LineageInbox / 语义收窄）见 [modules/dsl.md](./dsl.md) §3 与 ADR-0032。
 
 ### 3.4 H2 三方对比装置（`benchmarks/codegen_vs_handwritten.cc`，D5/D8）
 
@@ -181,7 +187,7 @@ extern "C" void tianshu_flow_install(tianshu::dsl::FlowRuntime* rt,
 
 ## 4. 与其它模块的关系
 
-- **dsl（上游与运行底座）**：IR 输入是 `dsl::Flow`（`sources()/maps()/joins()/ops()/statefuls()/spans()/froms()/sinks()/sla_endpoints()/sla_report()/wcet_by_out()/fallback_flow()`）；产物 install 复放的是 `dsl_runtime.h` 的 `wire()` 工厂（`make_map_wire` 等），degraded 回落 `FlowRuntime::run_for`。D8 的运行时优化（L1/L2 层）改的是 `dsl_runtime`，本模块是其验证装置的消费者。
+- **dsl（上游与运行底座）**：IR 输入是 `dsl::Flow`（`sources()/maps()/joins()/ops()/statefuls()/spans()/froms()/sinks()/sla_endpoints()/sla_report()/wcet_by_out()/fallback_flow()`）；产物 install 走 `dsl_runtime.h` 的特化编排（`begin_specialize` / `specialize` 钩子 / `finalize`，ADR-0032；无钩子的 kind 复放 `wire()` 工厂），degraded 回落 `FlowRuntime::run_for`。D8 的运行时优化（L1/L2 层）改的是 `dsl_runtime`，本模块是其验证装置的消费者。
 - **sla**：`IrGraph` 携带 `sla::SlaEndpoint` 矢量与 `sla::SlaReport`；`export_conf` 把 SLA 判定与预算表写进产物（ADR-0030 需求 6：P3 判定结果写 `.conf`）。
 - **base / core**：经 dsl 间接依赖（`SmallVec`、`DataDispatcher`、`Lineage`）；benchmark 直用 `base::CacheBuffer` + `core::DataDispatcher` 构造手写金标准。
 - **cli**：ADR-0030 D7 的 M-B 交付物 `ti-compile` 已落地（离线 dry-run + 编译 + `.dag`/`.conf` 导出 + `--emit-source` 审计）；M-D 接线已落地——`ti-launch <flow名>` 按名 dry-run → 本管线编译 → 安装产物运行至信号（机制详见 [modules/cli.md](./cli.md) §3.4）。
@@ -246,14 +252,13 @@ taskset -pc 3 $!                                            # 再绑核（顺序
 ## 7. 已知限制与演进方向
 
 - **P2 optimize 未落地**：直通消除与常量传播还在 ADR-0030 D3 表里；当前优化全部依赖 `-O2` + D8 运行时层。落地时管线在 `validate` 与 SLA 报告携带之间插入改写阶段（需同步 `stable_hash` 语义：优化应幂等于规范化）。
-- **codegen 未做逐消息特化**（M-C 核心）：产物复放 wire 语义，per-message 路径仍是运行时通用路径；D4 的"算子 lambda 内联进 dispatch 回调 + SLA 预算 `static_assert` 级注释 + 直方图挂点"待 M-C 交付。
 - **H2 判决 R1（2026-09-17 盾内三轮）：五形状全 FAIL** — 差值 short +101 / medium +170 / long +210 / fan-in +460 / fan-out +139 ns，折 21-92ns/跳 vs 门槛 ≤2ns/跳，差一个数量级；compiled 对解释执行快 3.2-4.3×（机制收益真实），H1 逐字节一致（9 用例）。**归因完成**（证据 `r1-rounds/attr/`）：差距结构性——入口通用段 + 每跳 fast 段组件 + fan-in 入口放大（三通道轮转 vs 单槽缓存抖动）；测量装置曾受 glibc 单线程闩锁污染（`run_sources` 0ms 创建线程翻转标志，已修 f5399c7），协议 v2 以预热器统一同态。**入口特化已落地（ADR-0033 `SourceEntry`）**：v2 口径下门差值收敛至 20/110/131/170/80 ns。**join 通知链瘦身（2026-09-17 第二轮）**：DataVisitor 的 on_fuse 成员化、notify 只捕 `this`——消除 dispatcher 每 sink 每投递的 std::function 深拷贝（join 链携带 shared_ptr，每消息 4 对原子引用计数）；同轮差值 fan-in 170→150、解释执行 long −170。单槽收件环（depth-1）实验预言未中已按纪律回滚——32 槽环 ≈3-5KB 本就驻留 L1，每跳 inbox 成本是 head/tail 原子对本身（多写者安全契约代价），非缓存局部性。**直槽轮（2026-09-17 ADR-0036，k 的最后一项优化）**：线性三形状进入与金标准的**噪声带内平价**——p50 同轮差值 short 0-10 / medium 11-29 / long 0-10（其中两轮 long 671=671 完全相等），p99 同轮差值 short −9~+9 / medium +11~+30 / long −10~+20；**k（边际）≈ 0-3ns/跳，达到/贴近 v3 预算（k≤2、F≤20 在轮次噪声 ±10-15 内）**。**fan-in 并发等价轮（ADR-0037，等价裁定「对比的前提是等价」）**：三方每源一线程、gold 补手写同步后，p50 反转为**编译侧大幅领先**——盾内 compiled 371ns vs gold 4338ns（**快 11.7×**：mutex 竞争塌缩 vs 原子 inbox+单飞锁不睡眠），无盾 912 vs 1222 同方向；fan-in 自本轮起**无超额开销**，框架 join 机器对合理手写同步是净优势（原 +120-130「差距」实质是不等价比较）。前史：入口特化（ADR-0033）→ join 通知瘦身 → per-fn 直呼（ADR-0035，k 6-8→4.2）→ 直槽（ADR-0036，k→0-3）→ 并发等价（ADR-0037，fan-in 反转）。
 
 **H2 正式判决（2026-09-18 空闲窗三轮，r2-rounds/verdict-*）：PASS**——五形状同轮差值（compiled − handwritten）**全部 ≤0**：short p50 **-1/-1/-1**（三轮一字不差）/ medium -40~-50 / long -110~-111 / fan-in -3817~-5841 / fan-out -20~-30；p99 除 fan-in r1 一次 +3318（ADR-0037 D3 已归档的调度尾环境项）外全部为负。v3 加性预算（F≤20ns、k≤2ns/跳）以 ≤0 全部满足；负载条件化百分比从承诺在任意 W 下平凡成立。**语义**：编译产物在空算子对抗极端下达到或反超同语义手写装配——fan-in 的领先来自框架 join 机器（原子 inbox + 单飞锁）对合理手写同步（mutex）的真实优势（ADR-0037），线性形状的平价来自 per-fn 直呼 + 直槽就地访问消除了声明层中转开销。优化迭代全程（入口特化 → 通知瘦身 → per-fn → 直槽 → 并发等价 → rvalue → 就地访问）每轮预言对账、未中即停，H1 逐字节等价 14 用例全程锁定。
 **fan-out 因果闭环（2026-09-18，8289927）**：残差根因**定位并修复验证**——①症状 40ns 十轮一字不差；②定位（按指令采样）：`basic_string(&&)` 移动构造份额 7.77% vs 0.89%（≈30ns/消息）；③机制（代码可数）：每消息 17 次 vs 4 次 Lineage 移动（三次中转），SSO 字符串随搬被构造且非内联；④干预 `&&` 传参；⑤预言 25-32；⑥实测 40→20；⑦复验份额 7.77→1.66%——因果闭合。前史：C1 环局部性（未中回滚）、虚 pop 接口（未中，类型化槽中性保留）。
 
 **搬运问题最终修复：直槽就地访问（2026-09-18，2ff5b47）——五形状全部达到或反超手写**。剩余搬运根因 = 槽接口按值取放协议（map 弹出 + sink 弹出物化，每分支 2 次）；修复 = DirectSlot 暴露 `value()` 就地引用（ADR-0036 同栈纪律），map 回调**就地 add_hop**、sink 回调**就地传引用**，非直槽保留弹出路径，join 不变（inbox 弹出是配对语义）。预言 20→5-12，**实测 -10~-21（编译侧反超）**：就地后编译路径构造次数少于手写的"拷一次+移一次"。全形状快照（3 轮）：short -9~+19 / medium -39~-110 / long -110~-140 / fan-in -3417~-6063 / fan-out -10~-20。**H2 从 R1 的 +101~+460 全 FAIL 收敛到五形状 ≤0**（正式判决数字建议空闲窗取，方向已 13 轮一致）。血缘表示按裁定保留字符串（v1 ID 方案否决）。
-- **P1 分析面窄**：无类型一致性检查（IR 层类型已擦除为字符串）、环不被拒绝只被确定性排序——完整 analyze 语义待 M-C。
+- **P1 分析面窄**：无类型一致性检查（IR 层类型已擦除为字符串）、环不被拒绝只被确定性排序——完整 analyze 语义属 Phase 2（M-C 已落地，未扩展分析面）。
 - **离线编译经 `ti-compile` CLI 达成**：车端冷启动秒级首编译的主要缓解——部署前 `ti-compile <flow>` 预热缓存目录，运行时 `Pipeline::compile` 直接命中（`cache: hit`）；profile 语义规划 `vehicle` 以上默认 AOT、`mcu` 永远 AOT（ADR-0030 风险节）。
 - **`.dag`/`.conf` 仍无装载消费方**：装载守卫靠运行期重算哈希（`CompiledFlow::run`），两者定位是审计/溯源产物；若未来装载改读它们（跨进程冷启动免重算），需在 ADR-0030 体系内增补装载语义。
 - **加载期编译时延**：首编译一条中链秒级（进程内 `c++` 调用）；profile 语义规划 `vehicle` 以上默认 AOT、`mcu` 永远 AOT（ADR-0030 风险节），依赖 `ti compile` 落地。
