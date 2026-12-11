@@ -135,6 +135,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The cmake-format hook pins language_version python3.12 (cmakelang
+      # 0.6.13 crashes on 3.15); ubuntu-latest no longer ships 3.12, so
+      # provide it explicitly for pre-commit's interpreter discovery.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install clang tools (LLVM 22, matches the format baseline)
         run: |
           wget -q https://apt.llvm.org/llvm.sh
