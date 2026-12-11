@@ -6,6 +6,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+Phase 1 PoC complete: H1/H2/H3 all verified (2026-09-18), M1 closed
+(2026-12-11) with the public benchmark data page and the PoC demo GIF.
+
 ### Added — PoC demo GIF, M1 closed
 
 - `demo/poc-demo.gif`: the six-beat walkthrough rendered from the
