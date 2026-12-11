@@ -6,6 +6,20 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — mkstemp templates in CLI tests (parallel ctest collisions)
+
+- `ti_info_calibrate_test.cc` and `ti_launch_flow_test.cc` built mkstemp
+  templates with a trailing suffix (`.trec` / `.out`); mkstemp requires
+  the last six characters to be `XXXXXX`, so it failed with EINVAL and
+  the helpers silently returned the untouched template — every test in
+  each suite shared one literal `/tmp/...XXXXXX...` path. Serial ctest
+  passed; parallel runs collided (writer/reader/teardown races, 4
+  TiInfoCalibrateTest failures under `-j8`). Templates now end in
+  `XXXXXX` and the generated path is used as-is (ti-info reads records
+  by content magic; the launch flow writes to whatever path
+  TI_LAUNCH_TEST_OUT names). Same bug class as the pipeline cache-dir
+  PID isolation fix.
+
 ### Fixed — Bazel disk cache location
 
 - `.bazelrc` set `--disk_cache=%workspace%/.bazel/cache`, but `%workspace%`

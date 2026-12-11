@@ -41,14 +41,19 @@ constexpr int kMessages = 10;
 constexpr std::uint64_t kStageLatencyNs = 1000;
 
 // mkstemp-based unique path so parallel ctest runs never collide.
+// The template MUST end in XXXXXX (mkstemp contract): a trailing suffix
+// like ".trec" makes mkstemp fail with EINVAL and leave the template
+// untouched, silently sharing one literal path across the whole suite.
+// ti-info reads the record by content magic, so no extension is needed.
 std::string unique_record_path() {
-  std::string tmpl = "/tmp/tianshu_ti_info_calibrate_XXXXXX.trec";
+  std::string tmpl = "/tmp/tianshu_ti_info_calibrate_XXXXXX";
   std::vector<char> buf(tmpl.begin(), tmpl.end());
   buf.push_back('\0');
   const int fd = mkstemp(buf.data());  // NOLINT(misc-include-cleaner)  // glibc: stdlib
-  if (fd >= 0) {
-    static_cast<void>(close(fd));
+  if (fd < 0) {
+    return {};  // SetUp's writer.finish() assert surfaces the failure
   }
+  static_cast<void>(close(fd));
   return {buf.data()};
 }
 

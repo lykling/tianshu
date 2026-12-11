@@ -200,14 +200,19 @@ FlowRun run_flow_until_lines(const std::vector<std::string>& args, const std::st
 }
 
 // mkstemp-based unique path so parallel ctest runs never collide.
+// The template MUST end in XXXXXX (mkstemp contract): a trailing ".out"
+// suffix makes mkstemp fail with EINVAL and leave the template untouched,
+// silently sharing one literal path across the whole suite. The flow
+// writes to whatever path TI_LAUNCH_TEST_OUT names; no extension needed.
 std::string unique_out_path() {
-  std::string tmpl = "/tmp/tianshu_ti_launch_flow_XXXXXX.out";
+  std::string tmpl = "/tmp/tianshu_ti_launch_flow_XXXXXX";
   std::vector<char> buf(tmpl.begin(), tmpl.end());
   buf.push_back('\0');
   const int fd = mkstemp(buf.data());  // NOLINT(misc-include-cleaner)  // glibc: stdlib
-  if (fd >= 0) {
-    static_cast<void>(close(fd));
+  if (fd < 0) {
+    return {};  // the line-count assertions surface the failure
   }
+  static_cast<void>(close(fd));
   return {buf.data()};
 }
 
