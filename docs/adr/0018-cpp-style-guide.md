@@ -32,7 +32,7 @@
 | Mozilla | 老牌开源 | 风格过时 | ❌ |
 | WebKit | Apple 系主流 | 与生态不符 | ❌ |
 
-### 2. 与 Google 默认的差异（[`.clang-format`](../.clang-format)）
+### 2. 与 Google 默认的差异（[`.clang-format`](../../.clang-format)）
 
 只列**与 Google 默认不同的项**：
 
@@ -65,7 +65,7 @@
 | Enum 值 | kPascalCase | `kCpu`, `kGpu`（或 `kCuda`） |
 | C ABI 函数 | `tianshu_<module>_<verb>_<noun>` | `tianshu_core_create_reader` |
 
-**clang-tidy 自动检查**（[`.clang-tidy`](../.clang-tidy) 已配置）：
+**clang-tidy 自动检查**（[`.clang-tidy`](../../.clang-tidy) 已配置）：
 
 ```yaml
 CheckOptions:
@@ -220,7 +220,7 @@ tests/<module>/<file>_test.cc         # 单测
 | Bazel build warnings | `grep "^WARNING:"` | 每个 PR | fail |
 | CMake build warnings | `grep "warning:"`（过滤 CMake policy） | 每个 PR | fail |
 
-详见 [.github/workflows/ci.yml](../.github/workflows/ci.yml) 的 lint job。
+详见 [.github/workflows/ci.yml](../../.github/workflows/ci.yml) 的 lint job。
 
 ## 工具
 

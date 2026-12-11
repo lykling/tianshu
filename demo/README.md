@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 0 | `ti`（无参） | 统一入口按 PATH 发现 `ti-*` 动词（launch/monitor/compile/info） | [ADR-0002](../docs/adr/0002-cyber-relation.md) |
 | 1 | `traceable_flow_demo` | 单二进制全闭环：注册表枚举 → 按名 dry-run trace（**build 即 trace**）→ SLA 报告（`sla report: OK` + 预算分摊）→ artifact hash → 编译 → 运行编译产物，sink 内打印逐消息血缘 | [ADR-0030 M-D](../docs/adr/0030-l1-compiler.md) |
-| 2 | `ti compile demo_traceable --flows <provider.so> --emit-source` | 离线编译 CLI：provider `.so` 经 dlopen 填充进程内注册表；打印 valid/degraded、产物路径、缓存命中、审计三件套（`.so`/`.dag`/`.conf`）；`--emit-source` 直接展示生成的 `.gen.cc`（M-C 特化安装代码） | [ADR-0030 M-B](../docs/adr/0030-l1-compiler.md) · [ADR-0032](../docs/adr/0032-mc-specialization.md) |
+| 2 | `ti compile demo_traceable --flows <provider.so> --emit-source` | 离线编译 CLI：provider `.so` 经 dlopen 填充进程内注册表；打印 valid/degraded、产物路径、缓存命中、审计三件套（`.so`/`.dag`/`.conf`）；`--emit-source` 直接展示生成的 `.gen.cc`（M-C 特化安装代码） | [ADR-0030 M-B](../docs/adr/0030-l1-compiler.md) · [ADR-0032](../docs/adr/0032-per-message-specialization.md) |
 | 3 | `ti launch demo_traceable --flows <provider.so>` | flow 名装载：dry-run → 编译 → 安装编译产物运行至 SIGINT（脚本 5 秒后发 SIGINT，优雅停机 rc 0） | [ADR-0030 M-D](../docs/adr/0030-l1-compiler.md) |
 | 4 | `record_replay_demo` | record v2：在线运行落盘，离线回放输出**逐字节一致**（39/39 bit-identical） | [ADR-0028](../docs/adr/0028-record-format-v1.md) |
 | 5 | `ti info <record.trec> --messages 2 --lineage` | 免链接发布者代码读记录：摘要 + 逐通道统计 + 消息预览带血缘 describe | [ADR-0028](../docs/adr/0028-record-format-v1.md) |
