@@ -110,6 +110,9 @@ repos:
         name: cmake-format
         entry: cmake-format
         language: python
+        # cmakelang 0.6.13 crashes on Python 3.15 (re.Scanner rejects
+        # capturing groups); pin the hook interpreter to 3.12.
+        language_version: python3.12
         additional_dependencies: [cmakelang==0.6.13]
         files: '(CMakeLists\.txt|.*\.cmake(\.in)?)$'
 
