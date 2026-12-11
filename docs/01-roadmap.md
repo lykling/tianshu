@@ -2,7 +2,7 @@
 
 > **文档定位**：4 阶段实施路线图，从奠基到认证就绪（叙事文档）。
 > **维护者**：Pride Leong
-> **状态**：v0.4（2026-12-11）· Phase 0 **完成** · Phase 1 **收尾**（三假设全绿；benchmark 数据已公开 2026-09-22，M1 仅剩 PoC demo 视频）· Phase 2 锚点调整为 CARLA E2E 闭环线（2026-12-11 裁定）
+> **状态**：v0.5（2026-12-11）· Phase 0 **完成** · Phase 1 **完成**（M1 通过：三假设全绿 + benchmark 数据公开 + demo 录像公开）· Phase 2 锚点调整为 CARLA E2E 闭环线（2026-12-11 裁定）
 > **关联**：[00-overview.md](./00-overview.md) · [adr/0001-dsl-form.md](./adr/0001-dsl-form.md) · [adr/0002-cyber-relation.md](./adr/0002-cyber-relation.md)
 
 ---
@@ -149,7 +149,9 @@ M2 MVP 上车  →  M3 认证就绪
 - [x] 三个核心假设的验证报告归档（H1：specialize_test.cc 可复现；H2：r2-rounds/ + [compiler.md §7](./arch/modules/compiler.md)；H3：h3-rounds/REPORT.md 含原始数据与复现命令）
 - [x] benchmark 数据公开（[docs/06-benchmarks.md](./06-benchmarks.md)，2026-09-22；H1/H2/H3 判定数字 + 证据索引 + 复现入口）
 - [x] PoC demo 套件就绪（`demo/poc-demo.sh` 六拍 walkthrough + asciinema 录像 + provider 示例，2026-09-22）
-- [ ] PoC demo 视频（OBS 录屏或 agg 转 GIF，跑法见 [demo/README.md](../demo/README.md)）
+- [x] PoC demo 录像公开（`demo/poc-demo.gif`，由 `poc-demo.cast` 经 agg 渲染，2026-12-11；重渲染与 asciinema 用法见 [demo/README.md](../demo/README.md)）
+
+**M1 通过（2026-12-11）**：退出条件全部满足。Phase 1 关闭，进入 Phase 2（锚点见下方裁定注）。
 
 **M1 失败处理**：任一假设失败 → 暂停 Phase 2 启动，召开方案修订会议，可能触发专利修订。
 
@@ -288,6 +290,6 @@ M2 MVP 上车  →  M3 认证就绪
 | Phase 0 全部任务（0.1–0.6） | ✅ 完成（2026-08，M0 通过：双构建零警告 CI / 253 测试 / 覆盖率管线） |
 | Phase 1 · 1.1 最小可跑子集 | ✅ 超额完成——L4 全栈 + DSL v0 + 血缘 + kAuto + record v2 + SLA v0 + M-C 逐消息特化均已落地（细节见 [arch/](./arch/README.md)） |
 | Phase 1 · H1/H2/H3 验证 | ✅ 三假设全绿（2026-09-18）：H1 逐字节等价 14 用例；H2 正式判决 PASS（五形状同轮差值 ≤0，[compiler.md §7](./arch/modules/compiler.md) + r2-rounds/）；H3 判定 PASS（两轮预测力协议，[ADR-0038](./adr/0038-h3-verification-semantics.md) + h3-rounds/） |
-| Phase 1 · M1 收尾项 | 🟡 benchmark 数据已公开（2026-09-22）+ demo 套件就绪；仅剩 PoC demo 视频 |
+| Phase 1 · M1 收尾项 | ✅ 完成（2026-12-11）：benchmark 数据公开（09-22）+ demo 套件（09-22）+ demo 录像公开（12-11）；**M1 通过，Phase 1 关闭** |
 | Phase 2 锚点 | ✅ 已裁定（2026-12-11）：CARLA E2E 闭环线（e2e-ad-on-tianshu，已公开）；原 Apollo perception 锚点延后，M2 判据待修订 |
 | Phase 2 / Phase 3 实施 | ⏳ |

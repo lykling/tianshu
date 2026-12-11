@@ -6,6 +6,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — PoC demo GIF, M1 closed
+
+- `demo/poc-demo.gif`: the six-beat walkthrough rendered from the
+  recorded asciicast with agg (80x24, github-dark, fps-cap 10, ~420KB);
+  embedded in the main README and demo/README.md with the re-render
+  recipe (including the --font-dir fallback for hosts missing agg's
+  default font families). With the benchmark data page (2026-09-22)
+  this closes the last M1 exit item: Phase 1 PoC complete.
+
 ### Fixed — mkstemp templates in CLI tests (parallel ctest collisions)
 
 - `ti_info_calibrate_test.cc` and `ti_launch_flow_test.cc` built mkstemp

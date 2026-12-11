@@ -7,7 +7,7 @@
 > 声明式实时数据流框架：写 flow 声明数据依赖与算子语义，
 > 加载期完成 SLA 验证与编译——**编译产物对标手写代码：额外延迟是加性常数（每跳 2ns 级，不随算子工作量与消息大小放大）；算子工作量足够时 P99 差异 <1%（适用域显式，[ADR-0034](docs/adr/0034-gate-semantics-v3.md)），逐消息可溯源**。
 
-[![status](https://img.shields.io/badge/status-Phase%201%20PoC-yellow)](docs/01-roadmap.md)
+[![status](https://img.shields.io/badge/status-Phase%201%20complete-green)](docs/01-roadmap.md)
 [![language](https://img.shields.io/badge/language-C%2B%2B20-blue)]()
 [![build](https://img.shields.io/badge/build-CMake%20%2B%20Bazel-blue)](docs/adr/0003-build-system.md)
 [![profiles](https://img.shields.io/badge/profiles-5%20%28desktop%20%7C%20server%20%7C%20vehicle%20%7C%20embedded%20%7C%20mcu%29-green)](docs/adr/0005-lightweight-multiplatform.md)
@@ -73,12 +73,18 @@ const auto flow = b.build();  // 逐消息血缘自动携带；ADR-0030 落地�
 
 详见 [docs/00-overview.md §6](./docs/00-overview.md)。
 
+## PoC demo
+
+![PoC walkthrough](demo/poc-demo.gif)
+
+一条命令走完声明 → trace → SLA 判定 → 编译 → 运行 → 血缘 → 校准（`bash demo/poc-demo.sh`，六拍详解与重渲染方法见 [demo/README.md](demo/README.md)）。
+
 ## 项目状态
 
 | 阶段 | 状态 |
 |---|---|
 | Phase 0：奠基期（仓库 / 文档 / CI） | ✅ 完成（2026-08） |
-| Phase 1：PoC（验证三个核心假设） | 🟡 收尾——三假设全绿（均 2026-09-18）：H1（逐字节等价）✅、H2（产物对标手写）✅、H3（WCET 校准预测力，[ADR-0038](docs/adr/0038-h3-verification-semantics.md)）✅；benchmark 数据已公开（[docs/06-benchmarks.md](docs/06-benchmarks.md)，2026-09-22），demo 套件已就绪（[demo/](demo/README.md)）；收尾项仅剩 PoC demo 视频 |
+| Phase 1：PoC（验证三个核心假设） | ✅ **完成**（M1 通过，2026-12-11）——H1（逐字节等价）/ H2（产物对标手写）/ H3（WCET 校准预测力，[ADR-0038](docs/adr/0038-h3-verification-semantics.md)）全绿（2026-09-18）；benchmark 数据公开（[docs/06-benchmarks.md](docs/06-benchmarks.md)）；demo 录像公开（[demo/poc-demo.gif](demo/poc-demo.gif)） |
 | Phase 2：MVP | ⏳ 锚点已调整为 CARLA E2E 闭环线（[e2e-ad-on-tianshu](https://github.com/lykling/e2e-ad-on-tianshu)，2026-12-11 裁定）；原“替换 Apollo perception mainboard”锚点延后，M2 判据待专项修订（见 [roadmap](docs/01-roadmap.md)） |
 | Phase 3：认证就绪（ISO 26262 ASIL-D） | ⏳ |
 

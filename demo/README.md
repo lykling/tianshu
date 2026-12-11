@@ -4,6 +4,19 @@
 > **跑法**：仓库根目录 `bash demo/poc-demo.sh`（先 `cmake --preset=desktop-release && cmake --build --preset=desktop-release`）。
 > **录像**：`PACE` 控制节拍（默认 1.5s，`PACE=3` 更从容；`PACE=0` 无停顿）。asciinema 用法见下。
 
+## 成品录像
+
+![PoC walkthrough](poc-demo.gif)
+
+`poc-demo.gif` 由 `poc-demo.cast` 经 [agg](https://github.com/asciinema/agg) 渲染（80×24，github-dark，fps-cap 10）。重渲染：
+
+```bash
+agg demo/poc-demo.cast demo/poc-demo.gif
+# 若报 "no faces matching font families"：本机没装 agg 默认字体族，指向已装的等宽字体目录即可，例如
+agg --font-dir /usr/share/fonts/noto --font-family "Noto Sans Mono" \
+    --font-size 14 --fps-cap 10 --theme github-dark demo/poc-demo.cast demo/poc-demo.gif
+```
+
 ## 六拍与对应的框架承诺
 
 | 拍 | 命令（脚本内） | 演示什么 | 依据 |
