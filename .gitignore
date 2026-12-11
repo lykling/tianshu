@@ -24,6 +24,8 @@ compile_commands.json
 # Python
 *.pyc
 __pycache__/
+.mypy_cache/
+.ruff_cache/
 
 # IDE
 .vscode/

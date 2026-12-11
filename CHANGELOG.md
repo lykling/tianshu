@@ -6,6 +6,17 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — Bazel disk cache location
+
+- `.bazelrc` set `--disk_cache=%workspace%/.bazel/cache`, but `%workspace%`
+  is only expanded in `try-import` paths, not in flag values: Bazel 9
+  created a literal `%workspace%/` directory (3.7G of CAS) in the
+  invocation cwd instead of a workspace-relative cache. The canonical
+  rc no longer sets a disk cache; per-machine opt-in goes to
+  `.bazelrc.local` (ADR-0004 layered overrides), as the example file
+  already documents. Tool caches (`.mypy_cache/`, `.ruff_cache/`) are
+  now gitignored.
+
 ### Fixed — SmallVec heap-overflow double free
 
 - `SmallVec`'s overflow buffer was allocated with array `new T[]` and

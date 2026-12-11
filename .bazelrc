@@ -71,8 +71,12 @@ build:coverage-clang --config=clang \
                     --copt=-fprofile-instr-generate --copt=-fcoverage-mapping \
                     --linkopt=-fprofile-instr-generate
 
-# Action cache (persistent)
-build --disk_cache=%workspace%/.bazel/cache
+# Action cache (persistent): opt-in per machine via .bazelrc.local, e.g.
+#   build --disk_cache=/abs/path/to/cache
+# Do NOT use %workspace% here: it is only expanded in try-import paths,
+# not in flag values — Bazel 9 creates a literal "%workspace%" directory
+# in the invocation cwd instead (ADR-0004: machine-specific overrides go
+# to .bazelrc.local).
 
 # -----------------------------------------------------------------------------
 # Profile configs (mutually exclusive, select one)
